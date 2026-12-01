@@ -47,9 +47,9 @@ sections in order.
      you'll paste the same value into GHL in step 3
    - `TIMEZONE` — optional, defaults to `America/Toronto` (Ottawa time)
    - `ADMIN_PHONE` — your own cell number (e.g. `613-555-1234`). The app
-     texts it at 10 AM on the last day of each month as a reminder to pick
-     Employee of the Month and run the monthly awards. Leave it out to turn
-     the reminder off.
+     texts it at 9 AM on the last Tuesday of each month to pick Employee of
+     the Month, and at 10 AM on the 1st to run the monthly awards for the
+     month that just ended. Leave it out to turn the reminders off.
    - `TEXTING_NUMBER` — the GoHighLevel number employees get texts from
      (e.g. `613-555-1234`). Used for the "save our number as OVM Rewards"
      contact card in the welcome text, on profiles, and when they text CONTACT.

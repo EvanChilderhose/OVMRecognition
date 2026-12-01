@@ -64,4 +64,4 @@ function periodLabel(period) {
   return new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString('en-CA', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
-module.exports = { TIMEZONE, today, parseDate, isSameMonthDay, currentHour, isLastDayOfMonth, periodOf, monthEndPeriod, periodLabel };
+module.exports = { TIMEZONE, today, parseDate, isSameMonthDay, currentHour, daysInMonth, isLastDayOfMonth, periodOf, monthEndPeriod, periodLabel };

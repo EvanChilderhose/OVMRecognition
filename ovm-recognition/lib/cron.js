@@ -12,12 +12,15 @@
 //    was down), texts everyone marked Supervisor to nominate someone. Once a week.
 //    At 5 PM, supervisors who still haven't nominated anyone this week (since
 //    Monday) get one follow-up text.
+// 4. Employee of the Month heads-up: on the last Tuesday of each month, from
+//    9 AM (until noon), texts the program manager to pick this month's
+//    Employee of the Month. Sent once per month.
 //
 // "Today" is always Ottawa time (see lib/time.js), not the server's UTC clock.
 
 const cron = require('node-cron');
 const pool = require('../db/pool');
-const { TIMEZONE, today, parseDate, isSameMonthDay, currentHour, periodOf, periodLabel } = require('./time');
+const { TIMEZONE, today, parseDate, isSameMonthDay, currentHour, daysInMonth, periodOf, periodLabel } = require('./time');
 const REMINDER_HOUR = 10;
 
 async function checkBirthdaysAndAnniversaries() {
@@ -97,6 +100,32 @@ async function sendMonthEndReminder() {
   await notifyManager('admin_month_end', { month: periodLabel(period) });
 }
 
+const EOTM_HOUR = 9;
+const EOTM_LAST_HOUR = 12; // a morning text: skipped if the app was down all morning
+
+// True on the last Tuesday of the month
+function isLastTuesday(now) {
+  const weekday = new Date(Date.UTC(now.year, now.month - 1, now.day)).getUTCDay(); // 2 = Tuesday
+  return weekday === 2 && now.day + 7 > daysInMonth(now.year, now.month);
+}
+
+async function sendEotmReminder() {
+  const now = today();
+  const hour = currentHour();
+  if (!isLastTuesday(now) || hour < EOTM_HOUR || hour >= EOTM_LAST_HOUR) return;
+  const { adminPhones, notifyManager } = require('./messages');
+  if (!adminPhones().length || !process.env.GHL_API_KEY) return;
+
+  const period = periodOf(now.year, now.month);
+  const claimed = await pool.query(
+    `INSERT INTO admin_reminders (kind, period) VALUES ('eotm_tuesday', $1) ON CONFLICT DO NOTHING RETURNING period`,
+    [period]
+  );
+  if (!claimed.rows.length) return; // already sent this month
+
+  await notifyManager('admin_eotm_reminder', { month: periodLabel(period) });
+}
+
 const SUPERVISOR_LAST_HOUR = 17;
 
 async function sendSupervisorReminders() {
@@ -154,6 +183,7 @@ async function sendSupervisorFollowups() {
 
 function hourly() {
   sendMonthEndReminder().catch(err => console.error('Month-end reminder failed:', err));
+  sendEotmReminder().catch(err => console.error('Employee of the Month reminder failed:', err));
   sendSupervisorReminders().catch(err => console.error('Supervisor reminder failed:', err));
   sendSupervisorFollowups().catch(err => console.error('Supervisor follow-up failed:', err));
 }
@@ -174,4 +204,4 @@ function start() {
   run();
 }
 
-module.exports = { start, checkBirthdaysAndAnniversaries, sendMonthEndReminder, sendSupervisorReminders, sendSupervisorFollowups };
+module.exports = { start, checkBirthdaysAndAnniversaries, sendMonthEndReminder, sendEotmReminder, isLastTuesday, sendSupervisorReminders, sendSupervisorFollowups };
