@@ -88,6 +88,7 @@ router.post('/employee-of-the-month', wrap(async (req, res) => {
 
   if (employee) {
     await sendTemplate('employee_of_the_month', { points: rule.points, month: periodLabel(period) }, { employee });
+    await require('../lib/rewardUnlock').textIfRewardUnlocked(employee, rule.points);
   }
   res.status(201).json({
     ok: true,

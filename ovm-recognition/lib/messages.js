@@ -35,6 +35,10 @@ const TEXTS = [
     body: 'Congrats {first_name}! You\'re Ottawa Valley Meats\' Employee of the Month for {month}! You earned {points} points.',
     sample: { month: 'October 2026', points: 100, balance: 350 } },
 
+  { key: 'reward_unlocked', group: 'Rewards', label: 'New reward reached',
+    when: 'Sent right after the award text when their new balance reaches the cost of a reward they couldn\'t afford before (once per award, only for active rewards).',
+    body: 'Reminder: you can redeem your points for rewards anytime by texting REDEEM or visiting your profile. View "Rewards" under your profile to see the rewards you are now eligible for.',
+    sample: {} },
   { key: 'redeem_requested', group: 'Rewards', label: 'Reward requested',
     when: 'Right after an employee requests a reward by text (REDEEM …).',
     body: 'Requested {reward} for {cost} points. It\'s waiting on a manager, and we\'ll text you once it\'s approved.',

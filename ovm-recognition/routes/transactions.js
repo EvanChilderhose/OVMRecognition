@@ -3,6 +3,7 @@ const router = express.Router();
 const pool = require('../db/pool');
 const { withTransaction } = require('../db/pool');
 const { sendTemplate } = require('../lib/messages');
+const { textIfRewardUnlocked } = require('../lib/rewardUnlock');
 const { wrap, httpError } = require('../lib/http');
 
 // List transactions, optionally filtered by status (e.g. ?status=pending)
@@ -92,6 +93,7 @@ router.post('/:id/approve', wrap(async (req, res) => {
     if (transaction.type === 'award') {
       const reason = shareReason ? `${transaction.reason}: ${shareReason.replace(/[.!\s]+$/, '')}` : transaction.reason;
       await sendTemplate('award_approved', { points: transaction.points, reason }, { employee });
+      await textIfRewardUnlocked(employee, transaction.points);
     } else {
       await sendTemplate('redemption_approved', { reward: transaction.reason }, { employee });
     }
